@@ -1,0 +1,6 @@
+RUTINA DE 4 SESIONES - PWA
+
+Sube los seis archivos de esta carpeta a la raiz de tu repositorio GitHub.
+Luego activa Settings > Pages > Deploy from a branch > main > /(root) > Save.
+Abre la URL HTTPS publicada en Chrome Android y usa el menu ⋮ > Añadir a pantalla principal o Instalar aplicación.
+Los cambios de la rutina se guardan en el almacenamiento local del dispositivo.
