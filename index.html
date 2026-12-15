@@ -162,6 +162,50 @@ try{var local=localStorage.getItem("rutina-4-sesiones");if(local){var saved=JSON
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})})}
 (async function(){try{if(typeof claude==="undefined")return;var u=await claude.use("user"),d=await claude.use("db"),id=u&&await u.id();
 if(d&&id){dbc=d.collection("data/users/"+id);var s=await dbc.doc("rutina").get();if(s.exists){var j=JSON.parse(s.data().json);if(j&&j.S&&j.C&&j.L){D=j;homeRender()}}}}catch(e){}})();
+// MEJORA: mantener la pantalla encendida durante la rutina
+var wakeLockWanted = false;
+
+async function wl(on) {
+  wakeLockWanted = !!on;
+
+  if (!wakeLockWanted) {
+    if (wlk) {
+      var oldLock = wlk;
+      wlk = null;
+      try {
+        await oldLock.release();
+      } catch (e) {}
+    }
+    return;
+  }
+
+  if (!("wakeLock" in navigator)) return;
+  if (document.visibilityState !== "visible") return;
+  if (wlk) return;
+
+  try {
+    var lock = await navigator.wakeLock.request("screen");
+
+    if (!wakeLockWanted || document.visibilityState !== "visible") {
+      await lock.release();
+      return;
+    }
+
+    wlk = lock;
+
+    lock.addEventListener("release", function () {
+      if (wlk === lock) wlk = null;
+    });
+  } catch (e) {}
+}
+
+// Reactivar el bloqueo al regresar a la aplicación
+document.addEventListener("visibilitychange", function () {
+  if (wakeLockWanted && document.visibilityState === "visible") {
+    wl(true);
+  }
+});
+
 </script>
 </body>
 </html>
