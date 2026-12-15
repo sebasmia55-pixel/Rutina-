@@ -205,7 +205,45 @@ document.addEventListener("visibilitychange", function () {
     wl(true);
   }
 });
+// ANUNCIO DE DESCANSOS EN MINUTOS
+function descansoEnMinutos(segundos) {
+  var medios = Math.round(segundos / 30);
+  var minutos = Math.floor(medios / 2);
+  var mitad = medios % 2;
 
+  if (minutos === 0) {
+    return mitad ? "medio minuto" : "menos de medio minuto";
+  }
+
+  var texto = (minutos === 1 ? "un minuto" : minutos + " minutos");
+
+  if (mitad) {
+    texto += " y medio";
+  }
+
+  return texto;
+}
+
+// Actualizar anuncio de cada bloque
+function enter(i, sp) {
+  idx = i;
+  rem = segs[i].d * 1000;
+  lastSec = segs[i].d;
+
+  if (running) last = performance.now();
+
+  render();
+
+  if (sp) {
+    beep(880, .3);
+
+    if (segs[i].n === "DESCANSO") {
+      say("Descanso de " + descansoEnMinutos(segs[i].d) + ".");
+    } else {
+      say(segs[i].n + ". " + (segs[i].rd || ""));
+    }
+  }
+}
 </script>
 </body>
 </html>
